@@ -802,7 +802,7 @@ function score(){for(const c of F)$(c.id?'sB':'sO').innerHTML=Array.from({length
 /* Кожен сам рахує свого бійця, свої кулі й шкоду, якої вони завдали; друг отримує її повідомленням і вирішує, чи встиг блок.
    Чужі кулі, вибухи й хмари тут лише на вигляд. Хід матчу веде господар: той, хто першим відкрив посилання.
    F[0] завжди я, F[1] завжди друг. Звʼязок прямий (WebRTC), PeerJS потрібен лише для знайомства. */
-const VER=2,PUB='https://bohdanvtk.github.io/rounds3d/',NW={peer:null,c:null,st:null,host:false,room:'',gen:0,last:0,rtt:60,off:null,jit:0,buf:[],s:null,n:0,id:0,par:new Set,dm:[],rdy:[0,0],want:[0,0],owe:null,wait:0,pk:null,pm:null,heal:0,live:0,t0:0,sent:0,pid:Math.random().toString(36).slice(2)};
+const VER=3,PUB='https://bohdanvtk.github.io/rounds3d/',NW={peer:null,c:null,st:null,host:false,room:'',gen:0,last:0,rtt:60,off:null,jit:0,buf:[],s:null,n:0,id:0,par:new Set,dm:[],rdy:[0,0],want:[0,0],owe:null,wait:0,pk:null,pm:null,heal:0,live:0,t0:0,sent:0,pid:Math.random().toString(36).slice(2)};
 const r3=v=>[v.x,v.y,v.z].map(q=>Math.round(q*1e3)/1e3),v3=a=>V(+a[0],+a[1],+a[2]),bv=V();
 const tx=m=>{const c=NW.c;if(c&&c.open)try{c.send(m)}catch(_){}};
 const mvT=()=>net?(performance.now()-NW.t0)/1000:mt;
@@ -820,11 +820,11 @@ function netDie(c){if(c!=me)return;NW.host?netPW(bot):tx({t:'die',n:NW.n})}
 function netPW(w){tx({t:'pw',h:w==me?1:0});pointWon(w)}
 function netKill(){hitT=.45;hitKl=1;S.kill();if(!bot.dead)die(bot)}
 /* стан бійця ~60 разів на секунду; загублений пакет не повторюємо */
-function netSend(){if(!net||me.max===undefined||state=='menu')return;const n=performance.now();if(n-NW.sent<14)return;NW.sent=n;const c=me,a=[NW.n,Math.round(n*10)/10,r3(c.pos),r3(c.vel),r3(c.aim),Math.round(c.hp*10)/10,c.max,c.ammo,+c.relT.toFixed(2),+c.blockT.toFixed(2),+c.bcd.toFixed(2),(c.gr?1:0)|(c.run?2:0)|(c.slowT>0?4:0)|(c.stunT>0?8:0)|(c.rageT>0?16:0)];
+function netSend(){if(!net||me.max===undefined||state=='menu')return;const n=performance.now();if(n-NW.sent<(NW.c&&NW.c.relay?30:14))return;NW.sent=n;const c=me,a=[NW.n,Math.round(n*10)/10,r3(c.pos),r3(c.vel),r3(c.aim),Math.round(c.hp*10)/10,c.max,c.ammo,+c.relT.toFixed(2),+c.blockT.toFixed(2),+c.bcd.toFixed(2),(c.gr?1:0)|(c.run?2:0)|(c.slowT>0?4:0)|(c.stunT>0?8:0)|(c.rageT>0?16:0)];
  const s=NW.st;if(s&&s.readyState=='open'){if(s.bufferedAmount<2e4)try{s.send(JSON.stringify(a))}catch(_){}}else tx({t:'s',a});if(NW.heal>.3){tx({t:'heal',v:NW.heal});NW.heal=0}}
 function netSnap(a){NW.last=performance.now();if(a[0]!==NW.n)return;const B=NW.buf,l=B[B.length-1],ts=a[1];if(l&&ts<=l.ts)return;const d=NW.last-ts;NW.off=NW.off===null||d<NW.off?d:NW.off+(d-NW.off)*.002;NW.jit+=(d-NW.off-NW.jit)*.05;B.push({ts,p:v3(a[2]),v:v3(a[3]),a:v3(a[4])});if(B.length>60)B.shift();NW.s=a}
 function netBot(dt){const b=bot,B=NW.buf,a=NW.s;if(b.dead||!(state=='play'||state=='end'))return;b.age+=dt;b.hurtT-=dt;b.flash-=dt;b.shotT-=dt;if(!a||!B.length)return;
- const t=performance.now()-NW.off-clamp(25+NW.jit*2.5,30,150);while(B.length>1&&B[1].ts<=t)B.shift();const p=B[0],q=B[1],vy=b.vel.y,wg=b.gr;
+ const t=performance.now()-NW.off-(NW.c&&NW.c.relay?clamp(45+NW.jit*2.5,50,260):clamp(25+NW.jit*2.5,30,150));while(B.length>1&&B[1].ts<=t)B.shift();const p=B[0],q=B[1],vy=b.vel.y,wg=b.gr;
  if(q&&t>p.ts&&p.p.distanceTo(q.p)<5){const k=(t-p.ts)/(q.ts-p.ts);b.pos.lerpVectors(p.p,q.p,k);b.vel.lerpVectors(p.v,q.v,k);b.aim.lerpVectors(p.a,q.a,k).normalize()}
  else{b.pos.copy(p.p).addScaledVector(p.v,q?0:clamp((t-p.ts)/1000,0,.12));b.vel.copy(p.v);b.aim.copy(p.a)}
  if(b.aim.lengthSq()<.5)b.aim.set(0,0,-1);b.hp=a[5];b.max=a[6];b.ammo=a[7];b.relT=a[8];b.blockT=a[9];b.bcd=a[10];const f=a[11];b.gr=!!(f&1);b.run=f&2?1:0;b.slowT=f&4?.1:0;b.stunT=f&8?.1:0;b.rageT=f&16?.1:0;
@@ -864,25 +864,49 @@ const H={
 const stat=t=>$('ls').textContent=t,nap=t=>new Promise(r=>setTimeout(r,t)),RID=()=>'rounds3d-'+NW.room;
 function lobUI(){const on=!!(NW.c&&NW.met),b=$('lr');b.disabled=!on||!!NW.rdy[0]||NW.bad;b.textContent=NW.rdy[0]?'Чекаємо на друга…':NW.live||NW.pm?'Продовжити':'Готовий';$('lk').style.display=on?'none':'';if(on)stat(NW.bad?'У вас різні версії гри. Обоє оновіть сторінку (Ctrl+F5).':NW.rdy[1]?'Друг готовий. Тисни кнопку!':'Друг тут! Тисніть обоє «Готовий».');if(state=='over'&&NW.rdy[0])$('again').textContent='Чекаємо на друга…'}
 function netAttach(c){NW.c=c;NW.last=performance.now();NW.off=null;NW.jit=0;NW.buf=[];NW.rdy=[0,0];NW.met=0;NW.gone=0;
- try{const d=c.peerConnection.createDataChannel('s',{negotiated:true,id:10,ordered:false,maxRetransmits:0});d.onmessage=e=>{if(NW.c==c)netSnap(JSON.parse(e.data))};NW.st=d}catch(_){NW.st=null}
+ NW.st=null;if(!c.relay)try{const d=c.peerConnection.createDataChannel('s',{negotiated:true,id:10,ordered:false,maxRetransmits:0});d.onmessage=e=>{if(NW.c==c)netSnap(JSON.parse(e.data))};NW.st=d}catch(_){NW.st=null}
  c.on('data',m=>{if(NW.c!=c||!m)return;NW.last=performance.now();if(Object.hasOwn(H,m.t))H[m.t](m)});c.on('close',()=>netLost(c));c.on('error',()=>netLost(c));stat('Зʼєднано');tx({t:'hi',v:VER,m:match()})}
 function netLost(c){if(!c||NW.c!=c)return;NW.c=NW.st=null;NW.met=0;NW.rdy=[0,0];setTimeout(()=>{try{c.close()}catch(_){}},50);if(!NW.host&&NW.peer){const p=NW.peer;NW.peer=null;setTimeout(()=>p.destroy(),100)}
  net=0;tm=[];slow=1;paused=false;while(bul.length)kill(0);gasL.length=0;state='menu';$('msg').style.opacity=0;show('lob');lobUI();stat(NW.gone?'Друг вийшов. Посилання працює далі, чекаю…':NW.live?'Звʼязок пропав. Підключаюсь знову, рахунок збережено…':'Чекаю на друга…')}
+/* --- запасний шлях: коли мережі не пускають напряму, ті самі повідомлення йдуть через відкритий MQTT-сервер --- */
+const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],RL={s:[],seen:{},c:null};
+const mqS=s=>{const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]},mqP=(h,b)=>{const L=[];let n=b.length;do{let d=n&127;n>>=7;if(n)d|=128;L.push(d)}while(n);const o=new Uint8Array(1+L.length+b.length);o[0]=h;o.set(L,1);o.set(b,1+L.length);return o};
+const mqPub=(i,to,o)=>{const w=RL.s[i];if(!w||!w.up||w.readyState!=1)return false;const h=mqS('r3d/'+NW.room+'/'+to),b=new TextEncoder().encode(JSON.stringify(o)),p=new Uint8Array(h.length+b.length);p.set(h);p.set(b,h.length);w.send(mqP(0x30,p));return true};
+function mqOpen(i){let w,buf=new Uint8Array(0);try{w=new WebSocket(BR[i],'mqtt')}catch(_){return}w.binaryType='arraybuffer';RL.s[i]=w;
+ w.onopen=()=>w.send(mqP(0x10,[...mqS('MQTT'),4,2,0,60,...mqS('r3d'+NW.pid+i+(Math.random()*1e6|0))]));
+ w.onmessage=e=>{const d=new Uint8Array(e.data),n=new Uint8Array(buf.length+d.length);n.set(buf);n.set(d,buf.length);buf=n;
+  for(;;){let l=0,m=0,k=1,ok=0;while(k<buf.length&&k<6){const b=buf[k++];l|=(b&127)<<m;m+=7;if(!(b&128)){ok=1;break}}if(!ok||buf.length<k+l)break;const h=buf[0],b=buf.slice(k,k+l);buf=buf.slice(k+l);
+   if(h>>4==2)w.send(mqP(0x82,[0,1,...mqS('r3d/'+NW.room+'/all'),0,...mqS('r3d/'+NW.room+'/'+NW.pid),0]));else if(h>>4==9){w.up=1;w.ka=setInterval(()=>w.readyState==1&&w.send(new Uint8Array([0xC0,0])),20000);rlHello()}
+   else if(h>>4==3){try{rlGot(i,JSON.parse(new TextDecoder().decode(b.slice(2+(b[0]<<8|b[1])))))}catch(_){}}}};
+ w.onclose=()=>{clearInterval(w.ka);w.up=0;if(RL.c&&RL.c.i==i)netLost(RL.c);setTimeout(()=>mqOpen(i),3000)}}
+function rlHello(){if(NW.c)return;for(let i=0;i<BR.length;i++)mqPub(i,'all',{k:'hi',f:NW.pid,h:NW.host?1:0})}
+/* зʼєднання з тим самим набором дій, що й у PeerJS */
+function rlConn(i,to,id){const L={},q=[];let tm=0;const c={relay:1,i,to,id,open:true,metadata:{pid:to},on(e,f){(L[e]=L[e]||[]).push(f)},emit(e,x){for(const f of L[e]||[])f(x)},send(m){if(!c.open)return;q.push(m);if(!tm)tm=setTimeout(c.flush,8)},flush(){clearTimeout(tm);tm=0;if(q.length)mqPub(i,to,{k:'m',f:NW.pid,id,q:q.splice(0)})},close(){c.flush();c.open=false;if(RL.c==c)RL.c=null}};return c}
+function rlGot(i,m){const f=m.f;if(!f||f==NW.pid)return;
+ if(m.k=='m'){const c=RL.c;if(c&&c.to==f&&c.id==m.id&&c.i==i)for(const x of m.q)c.emit('data',x);return}
+ const busyC=NW.c&&performance.now()-NW.last<5000;
+ if(m.k=='hi'){if(busyC)return;const n=performance.now(),s=RL.seen[f];if(!s||n-s.t>9000)RL.seen[f]={t0:n,t:n};else s.t=n;const boss=m.h&&!NW.host?false:!m.h&&NW.host?true:NW.pid<f;
+  if(!boss&&n-RL.seen[f].t0>2500&&!(RL.try>n)){RL.try=n+3000;RL.id=Math.random().toString(36).slice(2);RL.b=i;stat('Напряму не виходить, зʼєдную через сервер…');mqPub(i,f,{k:'syn',f:NW.pid,id:RL.id})}}
+ else if(m.k=='syn'){if(busyC&&NW.fp!==f)return;if(NW.c)netLost(NW.c);NW.host=true;NW.fp=f;mqPub(i,f,{k:'ack',f:NW.pid,id:m.id});netAttach(RL.c=rlConn(i,f,m.id))}
+ else if(m.k=='ack'&&m.id==RL.id&&!NW.c){RL.id=null;NW.host=false;netAttach(RL.c=rlConn(i,f,m.id))}}
+setInterval(()=>{if(NW.room)rlHello()},1000);
+
 const loadPeer=()=>window.Peer?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=r;s.onerror=()=>{s.remove();j()};document.head.append(s)});
 const claim=()=>new Promise(res=>{const p=new Peer(RID());const to=setTimeout(()=>{if(NW.peer!=p){p.destroy();res('err')}},12000);
  p.on('open',()=>{clearTimeout(to);NW.peer=p;res('host')});p.on('error',e=>{if(NW.peer==p){if(e.type=='unavailable-id'&&!NW.c){NW.peer=null;p.destroy()}return}clearTimeout(to);p.destroy();res(e.type=='unavailable-id'?'taken':'err')});
- p.on('connection',c=>c.on('open',()=>{const id=c.metadata&&c.metadata.pid;if(NW.c&&id!==NW.fp&&performance.now()-NW.last<5000){c.send({t:'full'});setTimeout(()=>c.close(),600);return}if(NW.c)netLost(NW.c);NW.fp=id;netAttach(c)}))});
-const join=()=>new Promise(res=>{const p=new Peer();let ok=0;const no=()=>{if(ok)return;ok=1;clearTimeout(to);p.destroy();res(false)},to=setTimeout(no,15000);p.on('error',no);p.on('open',()=>{const c=p.connect(RID(),{reliable:true,serialization:'json',metadata:{pid:NW.pid}});c.on('open',()=>{if(ok)return;ok=1;clearTimeout(to);NW.peer=p;netAttach(c);res(true)})})});
+ p.on('connection',c=>c.on('open',()=>{const id=c.metadata&&c.metadata.pid;if(NW.c&&(id!==NW.fp||NW.c.relay)&&performance.now()-NW.last<5000){c.send({t:'full'});setTimeout(()=>c.close(),600);return}if(NW.c)netLost(NW.c);NW.fp=id;netAttach(c)}))});
+const join=()=>new Promise(res=>{const p=new Peer();let ok=0;const no=()=>{if(ok)return;ok=1;clearTimeout(to);p.destroy();res(false)},to=setTimeout(no,15000);p.on('error',no);p.on('open',()=>{const c=p.connect(RID(),{reliable:true,serialization:'json',metadata:{pid:NW.pid}});c.on('open',()=>{if(ok)return;ok=1;clearTimeout(to);if(NW.c){p.destroy();return res(true)}NW.peer=p;netAttach(c);res(true)})})});
 async function netLoop(){for(;;){try{await loadPeer();
- if(NW.c){if(NW.host&&NW.peer&&NW.peer.disconnected&&!NW.peer.destroyed)NW.peer.reconnect();await nap(2000);continue}
+ if(noP2P){await nap(1000);continue}if(NW.c){if(NW.host&&NW.peer&&NW.peer.disconnected&&!NW.peer.destroyed)NW.peer.reconnect();await nap(2000);continue}
  if(NW.peer&&NW.host&&!NW.peer.destroyed){if(NW.peer.disconnected)NW.peer.reconnect();await nap(1500);continue}
  NW.peer=null;NW.host=false;const r=await claim();
  if(r=='host'){NW.host=true;if(!NW.live&&!NW.gone)stat('Надішли другові посилання й чекай тут. Щойно він відкриє, ви зʼєднаєтесь.')}
- else if(r=='taken'){stat('Підключаюсь до друга…');if(!await join()){stat('Поки не вдалося зʼєднатись, пробую ще раз…');await nap(600+R(1800))}}
+ else if(r=='taken'){stat('Підключаюсь до друга…');if(!await join()&&!NW.c){stat('Поки не вдалося зʼєднатись, пробую ще раз…');await nap(600+R(1800))}}
  else{stat('Нема звʼязку із сервером знайомств, пробую ще раз…');await nap(3000)}}catch(_){stat('Нема інтернету, пробую ще раз…');await nap(3000)}}}
-setInterval(()=>{if(!NW.c)return;tx({t:'pi',s:performance.now()});if(performance.now()-NW.last>12000)netLost(NW.c);$('png').textContent=net?Math.round(NW.rtt)+' мс':''},1000);
+setInterval(()=>{if(!NW.c)return;tx({t:'pi',s:performance.now()});if(performance.now()-NW.last>12000)netLost(NW.c);$('png').textContent=net?Math.round(NW.rtt)+' мс'+(NW.c.relay?' · через сервер':''):''},1000);
+const noRl=location.search.includes('norelay'),noP2P=location.search.includes('nop2p');
 function lobby(){if(NW.room)return;let k=(location.hash.match(/^#r=([a-z0-9]{6,24})$/)||[])[1];try{k=k||localStorage.rRoom;if(!k){k=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')}localStorage.rRoom=k}catch(_){}
- NW.room=k;if(location.hash!='#r='+k)history.pushState(null,'','#r='+k);const pub=location.protocol=='https:'?location.origin+location.pathname:PUB;$('lu').value=pub+'#r='+k;stat('Зʼєднуюсь…');lobUI();show('lob');netLoop()}
+ NW.room=k;if(location.hash!='#r='+k)history.pushState(null,'','#r='+k);const pub=location.protocol=='https:'?location.origin+location.pathname:PUB;$('lu').value=pub+'#r='+k;stat('Зʼєднуюсь…');lobUI();show('lob');netLoop();if(!noRl)BR.forEach((_,i)=>mqOpen(i))}
 function toMenu(){if(NW.room)return netQuit();tm=[];slow=1;hst=0;paused=false;while(bul.length)kill(0);clearDecals();state='menu';$('hud').style.display='none';$('msg').style.opacity=0;show('menu');if(document.exitPointerLock)document.exitPointerLock();if(history.state&&history.state.g)history.back()}
 for(const b of document.querySelectorAll('.tm'))b.onclick=toMenu;
 /* кнопка «Назад» у браузері теж веде в головне меню */
