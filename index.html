@@ -55,6 +55,7 @@ canvas.cvc{position:static;width:100%;height:auto;aspect-ratio:160/110;border-ra
 #catw{display:flex;gap:20px;height:min(640px,72vh);max-width:96vw}#catg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;width:min(820px,60vw);overflow-y:auto;align-content:start;padding:4px}#catp{width:330px;flex:none;overflow-y:auto}
 .mini{padding:5px 5px 8px;border-radius:10px;background:#171c27;color:#f3eee6;border:3px solid transparent;font-size:14px;line-height:1.15}.mini:hover,.mini:focus-visible{background:#212939;border-color:var(--k)}.mini svg{display:block;width:100%;border-radius:6px;margin-bottom:6px;stroke:#141722;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:820px){.ov{gap:13px}#menu h1{font-size:clamp(48px,8vw,92px)}}
+.ver{color:#7fe0a2;font-size:18px;font-weight:700}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
@@ -65,7 +66,7 @@ canvas.cvc{position:static;width:100%;height:auto;aspect-ratio:160/110;border-ra
  <div id="me" style="--c:var(--o)"><div id="hpn"></div><div class="bar"><div></div></div><div class="bar" id="blk" style="--c:#fff"><div></div></div></div>
  <div id="cb"></div><div id="png"></div><div id="msg"></div><div id="map"></div>
 </div>
-<div class="ov on" id="menu"><h1><i>РАУН</i><b>ДИ</b> 3D</h1>
+<div class="ov on" id="menu"><h1><i>РАУН</i><b>ДИ</b> 3D</h1><p class="ver">Версія 9 · 26.12.2026</p>
  <div class="seg" id="dif"><button data-d=".25">Легкий бот</button><button data-d=".55" class="on">Нормальний</button><button data-d=".9">Важкий</button></div>
  <div class="opt wn"><span>Раундів до перемоги</span><div class="seg"><button data-w="3">3</button><button data-w="5">5</button><button data-w="7">7</button><button data-w="10">10</button><button data-w="15">15</button></div><span>Боїв у раунді</span><div class="seg"><button data-p="1">1</button><button data-p="2">до 2</button><button data-p="3">до 3</button></div></div>
  <div class="seg" style="gap:14px"><button id="go" style="font-size:20px;padding:14px 30px;background:#f3eee6;color:#12151c">Грати з ботом</button><button id="fr" style="font-size:20px;padding:14px 30px;color:#0b1220;background:var(--b)">Грати з другом</button></div>
@@ -73,7 +74,7 @@ canvas.cvc{position:static;width:100%;height:auto;aspect-ratio:160/110;border-ra
  <div class="seg mode"><button data-m="L">Шульга</button><button data-m="R">Правша</button></div>
  <p class="keys"><span class="kt"></span><br><b>Ліва кнопка</b> постріл · <b>права кнопка</b> блок, він відбиває кулю назад у ворога · <b>V</b> вигляд збоку · <b>H</b> зброя в іншій руці<br>На старті кожен обирає суперсилу. Хто програв раунд, бере ще одну картку.<br>Упав у прірву: втрачаєш здоровʼя, але тебе підкине вгору, рули назад на карту.</p>
  <div id="olds" style="display:flex;gap:22px"><a class="old" href="index-v8.html">Попередня версія</a><a class="old" href="index-v1.html">Найперша версія</a></div></div>
-<div class="ov" id="lob"><h2>Гра з другом</h2><p id="ls"></p>
+<div class="ov" id="lob"><h2>Гра з другом</h2><p class="ver">Версія 9 · 26.12.2026</p><p id="ls"></p>
  <div id="lk"><input id="lu" readonly aria-label="Посилання для друга"><button id="lc" style="font-size:16px;padding:10px 20px">Скопіювати</button></div>
  <div class="opt wn"><span>Раундів до перемоги</span><div class="seg"><button data-w="3">3</button><button data-w="5">5</button><button data-w="7">7</button><button data-w="10">10</button><button data-w="15">15</button></div><span>Боїв у раунді</span><div class="seg"><button data-p="1">1</button><button data-p="2">до 2</button><button data-p="3">до 3</button></div></div>
  <button id="lr" disabled>Готовий</button>
