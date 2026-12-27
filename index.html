@@ -1151,19 +1151,21 @@ let opts=[],sel=0,pickT=0;
 /* бот: з 5 випадкових рідше бере те, що лишає замало здоровʼя чи шкоди */
 /* пʼять варіантів: без карток, які щойно показували (памʼятаємо 20 останніх), і рідше ті, що вже має суперник;
    друга половина особливого комбо зʼявляється не частіше, ніж раз на три вибори, повтор взятої картки (рівень 2, 3…) у 18% виборів */
-const offer=c=>{const mix=L=>L.sort(()=>R()-.5),e=F[1-c.id],seen=c.seen||(c.seen=[]),A=mix([...CARDS]),
+const offer=c=>{const e=F[1-c.id],seen=c.seen||(c.seen=[]),A=shuf([...CARDS]),
  fresh=A.filter(k=>!c.cards.includes(k.n)&&!seen.includes(k.n)&&!(e.cards.includes(k.n)&&R()<.8)),rest=A.filter(k=>!fresh.includes(k)&&!c.cards.includes(k.n)),o=[...fresh,...rest].slice(0,5),
  N=[A.filter(k=>!seen.slice(0,10).includes(k.n)&&comboOf(c,k.n).length),R()<.18?A.filter(k=>c.cards.includes(k.n)):[]];
  for(const L of N)if(L.length&&!o.some(k=>L.includes(k)))o[Math.max(0,o.findIndex(k=>!N.some(M=>M.includes(k))))]=L[0];
- c.seen=[...o.map(k=>k.n),...seen].slice(0,20);return mix(o)};
+ c.seen=[...o.map(k=>k.n),...seen].slice(0,20);return shuf(o)};
 /* які комбо ще можна зібрати з цією карткою */
 const hint=(c,n)=>{const z=comboOf(c,n),L=COMBO.filter(q=>(q.a==n||q.b==n)&&!c.combos.includes(q.n)&&!z.includes(q)).map(q=>q.a==n?q.b:q.a);return L.length?`<p class="h">☆ Особливе комбо з: ${L.join(', ')}</p>`:''};
 function botPick(c){return offer(c).map(k=>{const s={...c.s};addCard(s,k,nCard(c.cards,k.n));return[R()+(comboOf(c,k.n).length?.45:0)-(s.hp<60||s.dmg*s.proj*(1+s.burst)/s.rate<42?.5:0),k]}).sort((a,b)=>b[0]-a[0])[0][1]}
 /* стартові суперсили: 10 різних, по 5 на гравця, щоб двоє не взяли однакове */
 const POW=['Тачка','Джетпак','Телепорт','Супутники','Фенікс','Чорна діра','Блискавка','Метеорити','Міни','Кермо','Мінігун','Ядерна ракета','Фаєрбол','Крижані кулі','Вампір','Гігант','Малюк','Їжак','Феєрверк','Ударна хвиля','Щит-таран','Крижаний удар','Бур','ЕМІ','Самонаведення','Імплозія','Отруйна хмара','Дробовик'];
+/* чесне перемішування: sort(()=>R()-.5) показував перші картки списку вдвічі частіше за інші */
+const shuf=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L};
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'[]');localStorage[k]=JSON.stringify(v)}catch(_){}return[]};
 /* суперсили минулої гри йдуть у кінець черги */
-const powers=()=>{const old=mem('rPow'),A=[...POW].sort(()=>R()-.5),L=[...A.filter(n=>!old.includes(n)),...A.filter(n=>old.includes(n))].slice(0,10);mem('rPow',L);return L.sort(()=>R()-.5)};let first=0;
+const powers=()=>{const old=mem('rPow'),A=shuf([...POW]),L=[...A.filter(n=>!old.includes(n)),...A.filter(n=>old.includes(n))].slice(0,10);mem('rPow',L);return shuf(L)};let first=0;
 function startPick(d,h){first=1;choose(me,'Обери стартову суперсилу',d.slice(h?0:5,h?5:10).map(cardN))}
 function choose(c,title,list){state='pick';while(bul.length)kill(0);opts=list||offer(c);sel=2;
  if(auto){give(c,opts[0]);if(net)netPicked(opts[0]);return point()}
@@ -1176,7 +1178,7 @@ function rxBox(){const k=opts[sel],L=[...new Set(me.cards)];$('rxb').innerHTML=(
 function take(){if(state!='pick')return;S.card();CV.off();give(me,opts[sel]);if(net)netPicked(opts[sel]);else if(first){first=0;}show('');lock();point()}
 const OFF=MAPS.slice(0,18).map(m=>m.n);/* старі малі карти вимкнено: у грі лише великі тактичні */
 /* наступна карта: спершу ті, яких давно не було, навіть якщо гру відкрили заново */
-const nextMap=()=>{if(!bag.length){const old=mem('rMaps'),A=MAPS.map((_,i)=>i).filter(i=>!OFF.includes(MAPS[i].n)).sort(()=>R()-.5);bag=[...A.filter(i=>!old.includes(MAPS[i].n)),...A.filter(i=>old.includes(MAPS[i].n))];if(bag[0]==curMap)bag.push(bag.shift())}const m=bag.shift();mem('rMaps',[MAPS[m].n,...mem('rMaps')].slice(0,5));return m};
+const nextMap=()=>{if(!bag.length){const old=mem('rMaps'),A=shuf(MAPS.map((_,i)=>i).filter(i=>!OFF.includes(MAPS[i].n)));bag=[...A.filter(i=>!old.includes(MAPS[i].n)),...A.filter(i=>old.includes(MAPS[i].n))];if(bag[0]==curMap)bag.push(bag.shift())}const m=bag.shift();mem('rMaps',[MAPS[m].n,...mem('rMaps')].slice(0,5));return m};
 let bag=[],ready=false;
 function prep(m){while(bul.length)kill(0);if(m===undefined)m=nextMap();build(m);reset(me,spawns[0]);reset(bot,spawns[1]);ready=true}
 function point(){net?netPoint():point0()}
